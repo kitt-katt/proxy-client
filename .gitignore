@@ -1,0 +1,33 @@
+# Rust
+target/
+Cargo.lock
+
+# Node
+node_modules/
+dist/
+.env
+.env.*
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+*.iml
+
+# Runtime / user data
+**/sing-box/config.json
+logs/
+*.log
+
+# Secrets
+auth.json
+**/auth.json
+
+.idea/
+.venv/

@@ -1,0 +1,166 @@
+openapi: "3.0.3"
+info:
+  title: proxy-client Main Server API
+  version: "1.0.0"
+  description: API between the desktop client and the main server
+
+servers:
+  - url: https://{domain}/
+    variables:
+      domain:
+        default: api.example.com
+        description: One of the domains in the client's domain pool
+
+paths:
+  /v1/auth/init:
+    post:
+      summary: Authenticate client and get proxy configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid HMAC or license
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limited
+
+  /v1/updates/rules/{name}:
+    get:
+      summary: Download a rule file
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+          example: geoip-ru-blocked.srs
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Raw rule file (binary .srs or JSON)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Not modified
+        "401":
+          description: Unauthorized
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    AuthRequest:
+      type: object
+      required: [app_id, app_version, app_hmac, timestamp]
+      properties:
+        app_id:
+          type: string
+          description: Stable UUID per installation
+        app_version:
+          type: string
+          example: "0.1.0"
+        app_hmac:
+          type: string
+          description: hex(sha256(app_id:app_version:timestamp:SECRET))
+        timestamp:
+          type: integer
+          format: int64
+          description: Unix timestamp (seconds)
+        license_key:
+          type: string
+          nullable: true
+
+    AuthResponse:
+      type: object
+      required: [token, proxy_config, update_manifest]
+      properties:
+        token:
+          type: string
+          description: Bearer token for subsequent requests
+        proxy_config:
+          $ref: "#/components/schemas/ProxyConfig"
+        update_manifest:
+          $ref: "#/components/schemas/UpdateManifest"
+
+    ProxyConfig:
+      type: object
+      required: [server, port, protocol]
+      properties:
+        server:
+          type: string
+        port:
+          type: integer
+        protocol:
+          type: object
+          description: Protocol-specific configuration (see docs/protocols.md)
+          discriminator:
+            propertyName: type
+
+    UpdateManifest:
+      type: object
+      required: [config_version, rules]
+      properties:
+        config_version:
+          type: string
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/RuleUpdateEntry"
+        domain_pool:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: If present, replaces the client's current domain pool
+
+    RuleUpdateEntry:
+      type: object
+      required: [name, version, url, sha256]
+      properties:
+        name:
+          type: string
+          example: geoip-ru-blocked.srs
+        version:
+          type: string
+          example: "2024-01-15"
+        url:
+          type: string
+          format: uri
+        sha256:
+          type: string
+          description: Hex-encoded SHA-256 of the file
+
+    ErrorResponse:
+      type: object
+      required: [error, code]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          enum:
+            - AUTH_INVALID
+            - LICENSE_EXPIRED
+            - LICENSE_INVALID
+            - RATE_LIMITED
+            - NOT_FOUND

@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "domain_suffix": [
+        "draw.io",
+        "diagrams.net",
+        "telegram.org",
+        "t.me",
+	"pypi.org",
+	"tessadem.com",
+	"seequent.com",
+	"mermaid.live",
+	"mermaid.ai",
+	"mermaidchad.com",
+	"cardinaltrusted.com",
+	"cdn.jsdelivr.net",
+	"mashable.com",
+	"freekassa.ru",
+	"jetbrains.com",
+	"stepik.org",
+	"stepik.net",
+	"conceptboard.com",
+	"tuta.com",
+	"reve.com",
+	"anthropic.com",
+	"claude.com",
+	"claude.ai",
+	"ai.google.dev",
+	"aistudio.google.com",
+	"generativelanguage.googleapis.com",
+	"gemini.google.com",
+	"makersuite.google.com",
+	"alkali.google.com",
+	"vscode.dev",
+	"visualstudio.com",
+	"gallerycdn.vsassets.io",
+	"testfit.io",
+	"embedly.com",
+	"growform.com",
+	"github.com",
+	"zuora.com",
+	"pst.net",
+	"flexcard.cards",
+	"claude.com",
+	"azul.cards",
+	"habr.com"
+      ]
+    },
+    {
+      "process_name": [
+        "telegram-desktop",
+        "Discord",
+	"antigravity"
+      ]
+    },
+    {
+      "ip_cidr": [
+        "91.108.4.0/22",
+        "91.108.8.0/22",
+        "91.108.12.0/22",
+        "91.108.16.0/22",
+        "91.108.20.0/22",
+        "91.108.56.0/22",
+        "149.154.160.0/20",
+        "185.76.151.0/24"
+      ]
+    }
+  ]
+}
